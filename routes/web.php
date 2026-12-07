@@ -13,9 +13,10 @@ Route::get('/entregas', [AriasExpressController::class, 'entregas']);
 Route::post('/entregas', [AriasExpressController::class, 'guardarEntrega']);
 Route::post('/entregas/{id}/estado', [AriasExpressController::class, 'actualizarEstadoEntrega']);
 
-Route::get('/rutas', [AriasExpressController::class, 'rutas']);
-Route::post('/rutas', [AriasExpressController::class, 'guardarRuta']);
-Route::post('/rutas/{id}/asignar-paquete', [AriasExpressController::class, 'asignarPaqueteRuta']);
+Route::get('/rutas', [AriasExpressController::class, 'rutas'])->name('rutas.index');
+Route::post('/rutas', [AriasExpressController::class, 'guardarRuta'])->name('rutas.guardar');
+Route::post('/rutas/{id}/asignar-paquete', [AriasExpressController::class, 'asignarPaqueteRuta'])->name('rutas.asignarPaquete');
+Route::post('/rutas/{id}/asignar-mensajero', [AriasExpressController::class, 'asignarMensajeroRuta'])->name('rutas.asignarMensajero');
 
 Route::get('/usuarios', [AriasExpressController::class, 'usuarios'])->name('usuarios.index');
 Route::post('/usuarios', [AriasExpressController::class, 'guardarUsuario'])->name('usuarios.guardar');
@@ -29,10 +30,3 @@ Route::get('/historial', [AriasExpressController::class, 'historial'])->name('hi
 
 Route::get('/reportes', [AriasExpressController::class, 'reportes'])->name('reportes.index');
 Route::get('/reportes/exportar-csv', [AriasExpressController::class, 'exportarReportesCsv'])->name('reportes.csv');
-
-Route::middleware(['auth'])->group(function () {
-    Route::get('/rutas', [RutaController::class, 'index'])->name('rutas.index');
-    Route::post('/rutas', [RutaController::class, 'store'])->name('rutas.store');
-    Route::patch('/rutas/{id}/asignar-mensajero', [RutaController::class, 'asignarMensajero'])
-        ->name('rutas.asignarMensajero');
-});

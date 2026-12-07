@@ -372,6 +372,50 @@ class AriasExpressController extends Controller
         return redirect('/rutas')->with('exito', 'Paquete asignado a la ruta.');
     }
 
+    public function asignarMensajeroRuta(Request $request, $id)
+    {
+        if ($redir = $this->verificarSesion()) {
+            return $redir;
+        }
+
+        if (! Permisos::puede('crear_asignar_rutas')) {
+            abort(403, 'No tienes permiso para asignar mensajeros a rutas.');
+        }
+
+        $datos = $request->validate([
+            'mensajero_id' => 'required|integer|min:1',
+        ]);
+
+        $rutaExiste = DB::table('rutas')->where('id', $id)->exists();
+        if (! $rutaExiste) {
+            return redirect('/rutas')->withErrors(['ruta' => 'La ruta seleccionada no existe.']);
+        }
+
+        $mensajeroValido = DB::table('usuarios')
+            ->where('id', $datos['mensajero_id'])
+            ->where('rol', 'mensajero')
+            ->where('activo', 1)
+            ->exists();
+
+        if (! $mensajeroValido) {
+            return redirect('/rutas')->withErrors(['mensajero_id' => 'El mensajero seleccionado no es válido o está inactivo.']);
+        }
+
+        $actualizacion = [
+            'mensajero_id' => $datos['mensajero_id'],
+        ];
+
+        if (Schema::hasColumn('rutas', 'actualizado_en')) {
+            $actualizacion['actualizado_en'] = now();
+        }
+
+        DB::table('rutas')
+            ->where('id', $id)
+            ->update($actualizacion);
+
+        return redirect('/rutas')->with('exito', 'Mensajero asignado a la ruta correctamente.');
+    }
+    
     public function usuarios()
     {
         if ($redir = $this->verificarSesion()) {
